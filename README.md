@@ -68,9 +68,10 @@ Tài liệu được thiết kế theo mô hình **Hybrid 2 Phần**:
 3. **Trung thực Dữ liệu & Phê duyệt Trước khi Code (Mandatory Approval)**: Cấm chế dữ liệu fake, giải thích nguyên nhân gốc rễ và bắt buộc chờ user phê duyệt phương án bằng lời nhắn mới được sửa code.
 4. **Tiêu chuẩn Kỹ thuật Hiệu năng (Performance Engineering)**: Cô lập state tần số cao, cấm tính toán nặng trong render loop, tối ưu allocation & GC, ảo hóa danh sách lớn, buffer realtime streams, non-blocking I/O.
 5. **Tư duy Triển khai Ngang (Horizontal Deployment Mindset)**: Feature Parity, Environment Parity, State Parity (4 trạng thái: Loading, Empty, Error, Loaded), Zero Layout Shift.
-6. **An toàn Concurrency & Kiểm thử Hồi quy (Concurrency & Test Guard)**: Luồng UI vs Background, viết unit test chống tái phát lỗi.
-7. **Nguyên Tắc 2 Môi Trường & Cổng Build Parity (Dev vs Prod Parity Gate)**: Tách bạch Dev và Prod; nhận diện thị giác (badge DEV, tiêu đề app dev); vô hiệu hóa auto-update trên bản Dev; bắt buộc build pass cả 2 môi trường trước khi bàn giao.
-8. **Chuẩn Hóa Tự Động Phát Hành & Phân Phối (Release Automation & Distribution Guard)**: Tự động hóa phát hành một lệnh (Zero-manual-touch release) từ build, smoke test, code-signing, Apple Notarization, Sparkle EdDSA sign đến tạo GitHub Release; tự động dọn dẹp helper zip từ dependencies tránh lỗi kiểm duyệt bảo mật.
+6. **Tiêu Chuẩn Chất lượng UI/UX (UI/UX Quality Gate)**: Bắt đầu từ tác vụ và design system thật; giữ ổn định brand/điều khiển quen thuộc; xác minh UI đang chạy; coi detector là gợi ý và không redesign màn hình đang hoạt động tốt khi chưa có yêu cầu.
+7. **An toàn Concurrency & Kiểm thử Hồi quy (Concurrency & Test Guard)**: Luồng UI vs Background, viết unit test chống tái phát lỗi.
+8. **Nguyên Tắc 2 Môi Trường & Cổng Build Parity (Dev vs Prod Parity Gate)**: Tách bạch Dev và Prod; nhận diện thị giác (badge DEV, tiêu đề app dev); vô hiệu hóa auto-update trên bản Dev; bắt buộc build pass cả 2 môi trường trước khi bàn giao.
+9. **Chuẩn Hóa Tự Động Phát Hành & Phân Phối (Release Automation & Distribution Guard)**: Tự động hóa phát hành một lệnh (Zero-manual-touch release) từ build, smoke test, code-signing, Apple Notarization, Sparkle EdDSA sign đến tạo GitHub Release; tự động dọn dẹp helper zip từ dependencies tránh lỗi kiểm duyệt bảo mật.
 
 ### PHẦN 2: QUY TẮC ĐẶC THÙ DỰ ÁN (PROJECT-SPECIFIC RULES)
 *Tùy biến theo từng dự án cụ thể.*
