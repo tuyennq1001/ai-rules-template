@@ -87,6 +87,16 @@ Khi giải quyết bất kỳ lỗi hoặc phát triển tính năng nào, bắt
 - **Đánh giá theo ngữ cảnh**: Kết quả từ detector hoặc heuristic UI chỉ là dấu hiệu để kiểm tra. Xác minh từng mục theo code, màn hình, nền tảng và ý định thiết kế; không biến sở thích thẩm mỹ thành lệnh cấm tuyệt đối.
 - **Kiểm tra giao diện đang chạy**: Khi có thể, mở ứng dụng và xem màn hình liên quan trên các nền tảng, kích thước, theme và chế độ nhập liệu được hỗ trợ. Nếu chỉ xem code hoặc không chạy được ứng dụng, ghi rõ phần chưa kiểm chứng và không báo visual check đã pass.
 - **Giới hạn phạm vi thay đổi**: Với redesign hoặc thay đổi thị giác lớn, nêu chẩn đoán và hướng làm trước khi sửa, rồi chờ người dùng duyệt. Nếu giao diện đang đáp ứng tốt và không có yêu cầu cụ thể, giữ nguyên.
+- **Không gây Deadlock ở Modal / Popup (Modal Exit & Viewport Fit)**:
+  - Mọi modal/dialog/popover bắt buộc đóng được bằng **click ra ngoài backdrop** (kiểm tra `mousedown` + `click` để tránh đóng nhầm khi kéo chọn chữ) và **phím `Escape`**.
+  - Tránh đặt **2 nút đóng trùng chức năng** ở cả header và footer; ưu tiên giữ 1 nút `✕` cố định ở góc trên phải.
+  - Modal có nội dung dài phải giới hạn theo viewport (`max-height` theo `dvh`/`vh`, bố cục flex column với phần thân cuộn độc lập `min-height: 0; overflow-y: auto`), không để phần header/footer hay nút thoát bị đẩy tụt khỏi màn hình (đặc biệt trên WebKit/WKWebView).
+- **Cài đặt ưu tiên Tự động Lưu (Instant Auto-Save Preferences)**:
+  - Với màn hình Settings/Preferences, mặc định **chỉnh là lưu ngay** (debounce ~400ms khi gõ, lưu tức thì khi đổi select/toggle/action hoặc khi đóng popup) kèm **chỉ báo trạng thái tại chỗ** (`Đang lưu…` / `Đã tự động lưu` / lỗi), bỏ nút Save dư thừa. Chỉ giữ cặp Hủy / Xác nhận cho form tạo mới hoặc thao tác có tính phá hủy.
+- **Thao tác gọn, Thu gọn thông tin phụ & Sạch nhãn hiển thị**:
+  - Trên bảng/danh sách lặp lại, ưu tiên nút **icon nhỏ gọn** kèm `aria-label` và **tooltip mô tả rõ hành động khi hover**; đồng bộ phong cách nút trên toàn ứng dụng.
+  - Bảng lịch sử hoặc khối chi tiết phụ nên cho phép **mở rộng / thu gọn** (collapsible) và căn thẳng hàng header với cột dữ liệu.
+  - Không để lọt giá trị/chuỗi kỹ thuật (`undefined`, `null`, `NaN`, chuỗi trống) ra nhãn nút, tooltip hoặc nội dung bảng; luôn có fallback sạch và đặt tên ngắn gọn, nhất quán.
 - **Xác minh sau sửa**: Xem lại màn hình đã đổi và thử các điều khiển bằng phương thức nhập liệu phù hợp. Chạy kiểm tra tự động liên quan và chỉ báo pass cho những gì đã thực sự kiểm tra.
 
 ## 7. An toàn Concurrency & Kiểm thử Hồi quy (Concurrency & Test Guard)

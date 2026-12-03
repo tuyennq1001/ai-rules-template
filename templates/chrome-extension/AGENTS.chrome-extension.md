@@ -79,13 +79,33 @@ Khi giải quyết bất kỳ lỗi hoặc phát triển tính năng nào, bắt
 
 ---
 
-## 6. An toàn Concurrency & Kiểm thử Hồi quy (Concurrency & Test Guard)
+## 6. Tiêu Chuẩn Chất lượng UI/UX (UI/UX Quality Gate)
+*(Áp dụng cho mọi dự án có giao diện người dùng; không áp dụng cho CLI/API thuần.)*
+- **Bắt đầu từ tác vụ thật**: Xác định các luồng chính, nền tảng được hỗ trợ, brand, design system và component dùng chung trước khi đề xuất thay đổi giao diện.
+- **Giữ ổn định nhận diện và thao tác**: Tôn trọng logo, màu sắc, typography, điều hướng, URL, gesture và vị trí/ý nghĩa của điều khiển quen thuộc. Không tự ý di chuyển, xóa, đổi nghĩa các điều khiển chính hoặc thay nhận diện sản phẩm khi chưa được người dùng yêu cầu/duyệt.
+- **Ưu tiên khả dụng trước trang trí**: Sửa vấn đề cản trở tác vụ, nội dung gây hiểu nhầm, accessibility, hiệu năng và layout shift trước khi tinh chỉnh thẩm mỹ. Không đổi một giao diện chung chung thành một giao diện chung chung khác.
+- **Đánh giá theo ngữ cảnh**: Kết quả từ detector hoặc heuristic UI chỉ là dấu hiệu để kiểm tra. Xác minh từng mục theo code, màn hình, nền tảng và ý định thiết kế; không biến sở thích thẩm mỹ thành lệnh cấm tuyệt đối.
+- **Kiểm tra giao diện đang chạy**: Khi có thể, mở ứng dụng và xem màn hình liên quan trên các nền tảng, kích thước, theme và chế độ nhập liệu được hỗ trợ. Nếu chỉ xem code hoặc không chạy được ứng dụng, ghi rõ phần chưa kiểm chứng và không báo visual check đã pass.
+- **Giới hạn phạm vi thay đổi**: Với redesign hoặc thay đổi thị giác lớn, nêu chẩn đoán và hướng làm trước khi sửa, rồi chờ người dùng duyệt. Nếu giao diện đang đáp ứng tốt và không có yêu cầu cụ thể, giữ nguyên.
+- **Không gây Deadlock ở Modal / Popup (Modal Exit & Viewport Fit)**:
+  - Mọi modal/dialog/popover bắt buộc đóng được bằng **click ra ngoài backdrop** (kiểm tra `mousedown` + `click` để tránh đóng nhầm khi kéo chọn chữ) và **phím `Escape`**.
+  - Tránh đặt **2 nút đóng trùng chức năng** ở cả header và footer; ưu tiên giữ 1 nút `✕` cố định ở góc trên phải.
+  - Modal có nội dung dài phải giới hạn theo viewport (`max-height` theo `dvh`/`vh`, bố cục flex column với phần thân cuộn độc lập `min-height: 0; overflow-y: auto`), không để phần header/footer hay nút thoát bị đẩy tụt khỏi màn hình (đặc biệt trên WebKit/WKWebView).
+- **Cài đặt ưu tiên Tự động Lưu (Instant Auto-Save Preferences)**:
+  - Với màn hình Settings/Preferences, mặc định **chỉnh là lưu ngay** (debounce ~400ms khi gõ, lưu tức thì khi đổi select/toggle/action hoặc khi đóng popup) kèm **chỉ báo trạng thái tại chỗ** (`Đang lưu…` / `Đã tự động lưu` / lỗi), bỏ nút Save dư thừa. Chỉ giữ cặp Hủy / Xác nhận cho form tạo mới hoặc thao tác có tính phá hủy.
+- **Thao tác gọn, Thu gọn thông tin phụ & Sạch nhãn hiển thị**:
+  - Trên bảng/danh sách lặp lại, ưu tiên nút **icon nhỏ gọn** kèm `aria-label` và **tooltip mô tả rõ hành động khi hover**; đồng bộ phong cách nút trên toàn ứng dụng.
+  - Bảng lịch sử hoặc khối chi tiết phụ nên cho phép **mở rộng / thu gọn** (collapsible) và căn thẳng hàng header với cột dữ liệu.
+  - Không để lọt giá trị/chuỗi kỹ thuật (`undefined`, `null`, `NaN`, chuỗi trống) ra nhãn nút, tooltip hoặc nội dung bảng; luôn có fallback sạch và đặt tên ngắn gọn, nhất quán.
+- **Xác minh sau sửa**: Xem lại màn hình đã đổi và thử các điều khiển bằng phương thức nhập liệu phù hợp. Chạy kiểm tra tự động liên quan và chỉ báo pass cho những gì đã thực sự kiểm tra.
+
+## 7. An toàn Concurrency & Kiểm thử Hồi quy (Concurrency & Test Guard)
 - **Luồng UI vs Luồng Background**: Mọi cập nhật trạng thái hiển thị người dùng bắt buộc diễn ra trên Main/UI Thread. Mọi tính toán thuật toán nặng hoặc I/O bắt buộc đẩy sang Background Thread/Worker.
 - **Kiểm thử hồi quy (Regression Testing Guard)**: Khi sửa đổi các hàm tính toán cốt lõi hoặc thuật toán quan trọng, bắt buộc phải chạy hoặc viết bổ sung Unit Test tương ứng để đảm bảo lỗi không bao giờ tái phát.
 
 ---
 
-## 7. Nguyên Tắc 2 Môi Trường & Cổng Kiểm Soát Build Parity (Dev vs Prod Parity Gate)
+## 8. Nguyên Tắc 2 Môi Trường & Cổng Kiểm Soát Build Parity (Dev vs Prod Parity Gate)
 - **Tách biệt tuyệt đối giữa Development và Production**:
   - Dữ liệu, cấu hình (Environment Variables / UserDefaults / DB / LocalStorage), bundle identifier/tên miền của bản Dev phải độc lập hoàn toàn với bản Production để tránh làm ô nhiễm hoặc mất dữ liệu người dùng thật khi debug.
 - **Nhận diện Thị giác & Bảo vệ Môi trường (Visual Indicator & Update Isolation)**:
@@ -99,7 +119,7 @@ Khi giải quyết bất kỳ lỗi hoặc phát triển tính năng nào, bắt
 
 ---
 
-## 8. Chuẩn Hóa Tự Động Phát Hành & Phân Phối (Release Automation & Distribution Guard)
+## 9. Chuẩn Hóa Tự Động Phát Hành & Phân Phối (Release Automation & Distribution Guard)
 - **Quy trình Phát hành Một Lệnh (Zero-Manual-Touch Release)**:
   - Toàn bộ các bước phát hành bản mới phải được tự động hóa hoàn toàn bằng script (ví dụ: `./release.sh <version> <build_number>`).
   - Script phải kiểm soát chặt chẽ theo luồng chuẩn: Kiểm tra môi trường (Preflight) ➔ Bump version ➔ Biên dịch bản tối ưu (Release) ➔ Kiểm thử khói (Smoke Test tự động mở app tối thiểu 3s để xác nhận không crash) ➔ Dọn dẹp dependencies ➔ Ký số bảo mật (Code-signing) ➔ Kiểm duyệt bảo mật (Notarization / Store verification) ➔ Ký số bản cập nhật (EdDSA / Checksum) ➔ Cập nhật kênh phân phối (Appcast / Feed XML) ➔ Commit, tag git và xuất bản Release (GitHub Releases / CDN).
