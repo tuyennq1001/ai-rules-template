@@ -97,6 +97,10 @@ Khi giải quyết bất kỳ lỗi hoặc phát triển tính năng nào, bắt
   - Trên bảng/danh sách lặp lại, ưu tiên nút **icon nhỏ gọn** kèm `aria-label` và **tooltip mô tả rõ hành động khi hover**; đồng bộ phong cách nút trên toàn ứng dụng.
   - Bảng lịch sử hoặc khối chi tiết phụ nên cho phép **mở rộng / thu gọn** (collapsible) và căn thẳng hàng header với cột dữ liệu.
   - Không để lọt giá trị/chuỗi kỹ thuật (`undefined`, `null`, `NaN`, chuỗi trống) ra nhãn nút, tooltip hoặc nội dung bảng; luôn có fallback sạch và đặt tên ngắn gọn, nhất quán.
+- **Thông báo nổi & Tiến trình nền không chồng chéo (Unified Notification Stack & Feedback Deduplication)**:
+  - Gom toàn bộ thông báo nổi cùng góc màn hình (toast, banner cập nhật, card tiến trình nền, mini-player, badge autosave) vào **một stack dọc thống nhất** hoặc tính offset theo chiều cao stack; tuyệt đối không gắn tọa độ `bottom`/`top` cố định độc lập khiến các lớp đè lên nhau.
+  - Các floating card cùng vị trí neo nên dùng **chung bề rộng** và cắt gọn copy dài bằng ellipsis để tránh nhảy kích thước khi nội dung thay đổi; đặt toast ngắn hạn tách lên tầng trên cùng của stack để không che nút thao tác.
+  - **Không phát trùng feedback** (vừa toast vừa card trạng thái) cho cùng một sự kiện hoàn tất hoặc lỗi; ưu tiên giữ 1 kênh rõ ràng theo ngữ cảnh.
 - **Xác minh sau sửa**: Xem lại màn hình đã đổi và thử các điều khiển bằng phương thức nhập liệu phù hợp. Chạy kiểm tra tự động liên quan và chỉ báo pass cho những gì đã thực sự kiểm tra.
 
 ## 7. An toàn Concurrency & Kiểm thử Hồi quy (Concurrency & Test Guard)
