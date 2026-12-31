@@ -101,6 +101,11 @@ Khi giải quyết bất kỳ lỗi hoặc phát triển tính năng nào, bắt
   - Gom toàn bộ thông báo nổi cùng góc màn hình (toast, banner cập nhật, card tiến trình nền, mini-player, badge autosave) vào **một stack dọc thống nhất** hoặc tính offset theo chiều cao stack; tuyệt đối không gắn tọa độ `bottom`/`top` cố định độc lập khiến các lớp đè lên nhau.
   - Các floating card cùng vị trí neo nên dùng **chung bề rộng** và cắt gọn copy dài bằng ellipsis để tránh nhảy kích thước khi nội dung thay đổi; đặt toast ngắn hạn tách lên tầng trên cùng của stack để không che nút thao tác.
   - **Không phát trùng feedback** (vừa toast vừa card trạng thái) cho cùng một sự kiện hoàn tất hoặc lỗi; ưu tiên giữ 1 kênh rõ ràng theo ngữ cảnh.
+- **Hiển thị nhiều tác vụ nền & Hàng đợi ổn định (Stable Multi-Task & Queue UX)**:
+  - Chỉ giữ **một nguồn hiển thị trạng thái tác vụ chính** (không nhân đôi cùng nội dung ở cả sidebar lẫn thanh nổi góc màn hình).
+  - Sắp xếp các tác vụ đang chạy theo **thứ tự ổn định** (như `created_at` tăng dần), tuyệt đối không sort theo `updated_at` khiến các dòng nhảy qua lại khi tiến độ cập nhật liên tục.
+  - Với hàng đợi nhiều mục, **gom nhóm theo trạng thái kèm số đếm** (`Đang chạy` / `Lỗi` / `Chờ` / `Hoàn tất`), mặc định thu gọn phần đã xong và hiển thị dòng tóm tắt 1 dòng khi thu gọn.
+  - Khi hàng đợi bị chặn bởi thao tác của người dùng (hết quota, mất đăng nhập, chờ duyệt), **ghim banner nêu rõ việc cần làm** ngay đầu khu vực tác vụ.
 - **Xác minh sau sửa**: Xem lại màn hình đã đổi và thử các điều khiển bằng phương thức nhập liệu phù hợp. Chạy kiểm tra tự động liên quan và chỉ báo pass cho những gì đã thực sự kiểm tra.
 
 ## 7. An toàn Concurrency & Kiểm thử Hồi quy (Concurrency & Test Guard)
@@ -129,6 +134,19 @@ Khi giải quyết bất kỳ lỗi hoặc phát triển tính năng nào, bắt
   - Script phải kiểm soát chặt chẽ theo luồng chuẩn: Kiểm tra môi trường (Preflight) ➔ Bump version ➔ Biên dịch bản tối ưu (Release) ➔ Kiểm thử khói (Smoke Test tự động mở app tối thiểu 3s để xác nhận không crash) ➔ Dọn dẹp dependencies ➔ Ký số bảo mật (Code-signing) ➔ Kiểm duyệt bảo mật (Notarization / Store verification) ➔ Ký số bản cập nhật (EdDSA / Checksum) ➔ Cập nhật kênh phân phối (Appcast / Feed XML) ➔ Commit, tag git và xuất bản Release (GitHub Releases / CDN).
 - **Dọn dẹp Tài nguyên Phụ thuộc Trước khi Đóng gói (Dependency Clean Guard)**:
   - Trước khi ký số và đóng gói bản phát hành, phải tự động quét và loại bỏ toàn bộ các file rác, file `.zip`, script tạm hoặc helper nhị phân chưa được ký số từ các gói thư viện bên thứ ba (ví dụ: SPM helpers, unnotarized dependency bundles). Tránh tuyệt đối việc bị các hệ thống kiểm duyệt bảo mật (như Apple Notary Service hoặc Windows SmartScreen) từ chối vì file lạ nằm bên trong bundle.
+
+---
+
+## 10. Kiểm Chứng Thực Tế, Feature Map & Ràng Buộc Tự Động (Agent Verification & Guardrails)
+- **Kiểm chứng thực tế trên ứng dụng đang chạy (Runtime Verification First)**:
+  - Với mọi thay đổi UI/UX hoặc luồng tương tác, ưu tiên chạy trực tiếp trên bản **Dev** (dữ liệu cách ly, ví dụ Playwright / headless browser / Simulator / CLI smoke test) để xác minh layout, trạng thái lỗi/trống, responsive và chụp ảnh kiểm tra thật.
+  - Không báo "đã pass kiểm tra giao diện" nếu mới chỉ đọc code hoặc chạy unit test thuần.
+- **Bản đồ tính năng sống (`docs/feature-map.md`)**:
+  - Dự án quy mô vừa/lớn nên duy trì 1 file ngắn `docs/feature-map.md` (mẫu tại `templates/docs/feature-map.template.md`) ánh xạ từng tính năng cốt lõi ➔ file entrypoint, API/command, selector/component chính, điều kiện nền (preconditions) và lệnh verify.
+  - Khi thêm, đổi chỗ hoặc sửa sâu một tính năng, cập nhật luôn dòng tương ứng trong `docs/feature-map.md` để AI agent và người mới nắm đường đi chính xác ngay từ đầu.
+- **Chuyển lỗi lặp lại thành ràng buộc tự động & Eval (Guardrails & Evals over Prose)**:
+  - Khi một lỗi kỹ thuật, vỡ layout CSS, thiếu `aria-label`/tooltip hoặc sai lệch hợp đồng dữ liệu xảy ra lặp lại, **ưu tiên biến nó thành kiểm tra tự động** trong bộ test / parity gate / linter thay vì chỉ thêm câu nhắc bằng chữ.
+  - Với tính năng dùng AI/LLM (OCR, dịch, tóm tắt, phân loại...), duy trì một tập **golden fixtures / eval nhỏ cố định** để kiểm tra hồi quy mỗi khi đổi prompt, model hoặc pipeline.
 
 ---
 
