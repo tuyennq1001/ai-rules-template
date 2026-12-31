@@ -100,6 +100,17 @@ Kho lưu trữ cung cấp sẵn bộ khung phát triển, đóng gói, triển k
 
 ---
 
+## 🗺️ Mẫu Feature Map (`docs/feature-map.md`)
+
+Tải nhanh mẫu bản đồ tính năng sống cho dự án mới (Mục 10 — Agent Verification & Guardrails):
+
+```bash
+mkdir -p docs
+curl -sSL https://raw.githubusercontent.com/tuyennq1001/ai-rules-template/main/templates/docs/feature-map.template.md -o docs/feature-map.md
+```
+
+---
+
 ## 📄 License
 
 MIT © [Terry (tuyennq.1001@gmail.com)](mailto:tuyennq.1001@gmail.com)
